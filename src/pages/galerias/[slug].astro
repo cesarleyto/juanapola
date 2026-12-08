@@ -58,13 +58,12 @@ const ogOptimized = await getImage({ src: ogMeta, width: 1200, format: 'jpeg', q
 const ogImageUrl = new URL(ogOptimized.src, Astro.site ?? Astro.url.origin).href;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
 
-// 4. Generar miniaturas (600px WebP) y vistas Lightbox (2000px WebP)
+// 4. Generar miniaturas (600px WebP) y usar el JPEG original (2000px) para visor y descarga
 const photos = await Promise.all(
   rawGalleryEntries.map(async ([fullPath, mod], index) => {
     const filename = fullPath.split('/').pop()!;
     const meta = mod.default;
     const thumb = await getImage({ src: meta, width: 600, format: 'webp', quality: 75 });
-    const full = await getImage({ src: meta, width: 2000, format: 'webp', quality: 85 });
 
     return {
       index,
@@ -72,9 +71,9 @@ const photos = await Promise.all(
       thumbSrc: thumb.src,
       thumbW: thumb.attributes.width,
       thumbH: thumb.attributes.height,
-      fullSrc: full.src,
-      fullW: full.attributes.width,
-      fullH: full.attributes.height,
+      fullSrc: meta.src,
+      fullW: meta.width,
+      fullH: meta.height,
     };
   })
 );
